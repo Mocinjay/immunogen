@@ -44,10 +44,9 @@
  * inside a try/catch returning `[]` on any failure.
  */
 import type { Detector, DetectorContext, Finding, Severity } from "../../core/types.js";
+import { maskNonStatementText, splitStatements, SQL_IDENT as IDENT } from "../shared/sql.js";
+import type { SqlStatement as Statement } from "../shared/sql.js";
 import { isInTestDirectory } from "../shared/test-paths.js";
-
-/** A possibly schema-qualified, possibly double-quoted SQL identifier. */
-const IDENT = String.raw`(?:"[^"]+"|[\w$]+)(?:\s*\.\s*(?:"[^"]+"|[\w$]+))?`;
 
 /* eslint-disable security/detect-non-literal-regexp -- built from the fixed IDENT fragment above, never from scanned content */
 const CREATE_TABLE_RE = new RegExp(
@@ -94,40 +93,6 @@ function publicTableName(raw: string): string | undefined {
   }
   const name = parts.at(-1);
   return name === undefined || name === "" ? undefined : name.toLowerCase();
-}
-
-/**
- * Blanks out SQL comments and dollar-quoted bodies (function/DO blocks) so
- * their text cannot be mistaken for statements, while preserving every
- * newline — statement offsets still map back to real line numbers.
- */
-function maskNonStatementText(sql: string): string {
-  const keepNewlines = (text: string): string => text.replace(/[^\n]/g, " ");
-  return sql
-    .replace(/\$([\w]*)\$[\s\S]*?\$\1\$/g, keepNewlines)
-    .replace(/\/\*[\s\S]*?\*\//g, keepNewlines)
-    .replace(/--[^\n]*/g, keepNewlines);
-}
-
-/** One `;`-terminated statement with the 1-indexed line its first keyword sits on. */
-interface Statement {
-  text: string;
-  line: number;
-}
-
-/** Splits masked SQL into statements, tracking each statement's starting line. */
-function splitStatements(sql: string): Statement[] {
-  const statements: Statement[] = [];
-  let offset = 0;
-  for (const chunk of sql.split(";")) {
-    const leading = chunk.length - chunk.trimStart().length;
-    const startLine = sql.slice(0, offset + leading).split("\n").length;
-    if (chunk.trim() !== "") {
-      statements.push({ text: chunk, line: startLine });
-    }
-    offset += chunk.length + 1;
-  }
-  return statements;
 }
 
 /** A dollar-quoted body (`do $$ ... $$`, a plpgsql function body), tag-matched. */

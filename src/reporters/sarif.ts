@@ -77,6 +77,7 @@ const CATEGORY_LABELS: Record<Category, string> = {
   config: "Configuration",
   "ai-layer": "AI-Layer Risk",
   abuse: "Abuse / Rate Limiting",
+  scale: "Scalability / Reliability",
   web: "Live Web Screening",
 };
 

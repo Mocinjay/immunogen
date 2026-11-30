@@ -294,3 +294,20 @@ describe("computeScore — confidence weighting", () => {
     expect(score.score).toBeLessThanOrEqual(20);
   });
 });
+
+describe("computeScore — category point caps", () => {
+  const scaleFinding = (severity: Severity): Finding =>
+    makeFinding(severity, { ruleId: "SCALE-05", category: "scale", detectorName: "missing-index" });
+
+  it("caps everything the scale category costs at 20 points, so it can lower the grade but never block", () => {
+    const score = computeScore(Array.from({ length: 30 }, () => scaleFinding("MEDIUM")));
+    expect(score.score).toBe(80);
+    expect(score.verdict).toBe("pass");
+  });
+
+  it("charges scale findings normally under the cap, and leaves other categories uncapped", () => {
+    expect(computeScore([scaleFinding("MEDIUM"), scaleFinding("LOW")]).score).toBe(85);
+    const mixed = [...Array.from({ length: 10 }, () => scaleFinding("LOW")), makeFinding("HIGH"), makeFinding("HIGH")];
+    expect(computeScore(mixed).score).toBe(30);
+  });
+});

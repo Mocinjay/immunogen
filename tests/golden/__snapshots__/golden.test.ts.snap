@@ -66,6 +66,18 @@ exports[`golden suite — vulnerable fixtures assert exact ruleId/count summarie
 }
 `;
 
+exports[`golden suite — vulnerable fixtures assert exact ruleId/count summaries > scale-checklist: normalized finding summary matches the committed snapshot 1`] = `
+{
+  "AUTH-01": 1,
+  "LEGAL-01": 1,
+  "SCALE-01": 3,
+  "SCALE-02": 1,
+  "SCALE-03": 1,
+  "SCALE-04": 1,
+  "SCALE-05": 2,
+}
+`;
+
 exports[`golden suite — vulnerable fixtures assert exact ruleId/count summaries > scan-with-secret: normalized finding summary matches the committed snapshot 1`] = `
 {
   "DEP-01": 1,

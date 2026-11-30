@@ -8,6 +8,32 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- A **scale** category for the first two of "10 things that break at
+  10,000 users" — the mistakes that don't leak data but take the app down
+  on launch day. Each finding's remediation is the concrete refactor: the
+  pooled URL for the host the repo shows, the client code change, or the
+  exact `create index` / `@@index` to add.
+  - **SCALE-01** — a serverless app (Next.js, Vercel, Netlify, Lambda,
+    Cloudflare, Supabase Edge Functions) opens Postgres connections with
+    Prisma, Drizzle, pg, postgres.js, Knex, Kysely, Sequelize or TypeORM
+    and the URL it reads is not pooled: Supabase's direct host or
+    session-mode pooler, a direct Neon / RDS endpoint, or a platform's
+    direct variable (`POSTGRES_URL_NON_POOLING`, `SUPABASE_DB_URL`). LOW
+    "verify" when the production URL is not in the repo. supabase-js,
+    serverless drivers, Hyperdrive and Prisma Accelerate are not flagged.
+  - **SCALE-02** — a database client created inside a request handler (a
+    route, page, Server Action, Express route, Lambda handler or
+    `Deno.serve` callback): fresh connections on every request.
+  - **SCALE-03** — a transaction-mode pooler used with prepared statements
+    still on: Prisma without `?pgbouncer=true`, postgres.js / Drizzle
+    without `prepare: false`.
+  - **SCALE-04** — a Supabase RLS policy that compares a column with
+    `auth.uid()` when the column has no index (every query on the table
+    scans it), with a tip to use `(select auth.uid())`.
+  - **SCALE-05** — foreign key columns with no index, in SQL migrations and
+    Prisma schemas (Postgres does not index foreign keys itself).
+- Scale findings cost at most 20 points in total: they can lower the grade
+  but never block a launch on their own.
 - Coverage for the business-logic attacks a hacker tries first on a
   vibe-coded app (the 14-item "What a HACKER tries on your vibe coded app"
   checklist), JS / TS unless noted:

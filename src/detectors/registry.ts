@@ -54,6 +54,7 @@ import {
 import { dangerousCodeDetector, fileUploadDetector, pyGoCodeDetector, xssDetector } from "./injection/index.js";
 import { osvDetector, packageRegistryDetector } from "./deps/index.js";
 import { rateLimitDetector } from "./abuse/index.js";
+import { dbConnectionDetector, missingIndexDetector } from "./scale/index.js";
 import {
   promptInjectionDetector,
   exfiltrationDetector,
@@ -79,7 +80,9 @@ import type { Detector, DetectorContext, Finding, ScanContext, Severity, Suppres
  * `idorDetector` (AUTH-08), `adminAccessDetector` (AUTH-09),
  * `massAssignmentDetector` (AUTH-10), `insecureRandomDetector` (AUTH-11),
  * `commerceLogicDetector` (PAY-03..PAY-06), `fileUploadDetector`
- * (UPLOAD-01), and `llmAppDetector` (AILAYER-07 / AILAYER-08).
+ * (UPLOAD-01), and `llmAppDetector` (AILAYER-07 / AILAYER-08). The scale
+ * family — what breaks at 10,000 users — is `dbConnectionDetector`
+ * (SCALE-01..SCALE-03) and `missingIndexDetector` (SCALE-04 / SCALE-05).
  */
 export const DEFAULT_DETECTORS: Detector[] = [
   secretsDetector,
@@ -106,6 +109,8 @@ export const DEFAULT_DETECTORS: Detector[] = [
   pyGoCodeDetector,
   fileUploadDetector,
   rateLimitDetector,
+  dbConnectionDetector,
+  missingIndexDetector,
   osvDetector,
   packageRegistryDetector,
   promptInjectionDetector,
