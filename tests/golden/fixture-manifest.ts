@@ -73,6 +73,11 @@ export const VULNERABLE_FIXTURES: VulnerableFixture[] = [
     dir: "tests/fixtures/vulnerable-apps/hacker-checklist",
     osvMock: "resolveEmpty",
   },
+  {
+    name: "scale-checklist",
+    dir: "tests/fixtures/vulnerable-apps/scale-checklist",
+    osvMock: "resolveEmpty",
+  },
 ];
 
 /**
@@ -87,6 +92,7 @@ export const CLEAN_FIXTURES: CleanFixture[] = [
   { name: "ai-layer-clean", dir: "tests/fixtures/clean-apps/ai-layer-clean" },
   { name: "scan-clean", dir: "tests/fixtures/scan/clean" },
   { name: "hacker-checklist-clean", dir: "tests/fixtures/clean-apps/hacker-checklist-clean" },
+  { name: "scale-checklist-clean", dir: "tests/fixtures/clean-apps/scale-checklist-clean" },
 ];
 
 /**

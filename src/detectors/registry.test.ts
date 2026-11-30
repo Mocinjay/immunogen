@@ -83,6 +83,8 @@ describe("runDetectors — fan-out and aggregation", () => {
       "commerce-logic",
       "file-upload",
       "llm-app",
+      "db-connections",
+      "missing-index",
     ];
 
     for (const expectedName of expectedNames) {

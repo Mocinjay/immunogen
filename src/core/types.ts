@@ -65,6 +65,7 @@ export type Category =
   | "config"
   | "ai-layer"
   | "abuse"
+  | "scale"
   | "web";
 
 /**

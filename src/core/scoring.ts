@@ -12,7 +12,7 @@
  * overall determinism are both enforced here and proven by
  * scoring.test.ts.
  */
-import type { Band, Confidence, Finding, Grade, Severity, ShipScore, Verdict } from "./types.js";
+import type { Band, Category, Confidence, Finding, Grade, Severity, ShipScore, Verdict } from "./types.js";
 
 /** Per-severity point weight contributing to `rawPoints`. INFO contributes nothing. */
 const SEVERITY_WEIGHTS: Record<Severity, number> = {
@@ -34,6 +34,15 @@ const CONFIDENCE_WEIGHTS: Record<Confidence, number> = {
   MEDIUM: 1,
   LOW: 0.5,
 };
+
+/**
+ * Most risk points a category can contribute in total. Scalability findings
+ * (connection pooling, missing indexes) describe how the app behaves at
+ * 10,000 users, not a hole someone can walk through today: they can lower
+ * the grade but never, on their own, push a project into the blocked range
+ * — at most 20 points means a score of 80 or better from them alone.
+ */
+const CATEGORY_POINT_CAPS: ReadonlyMap<Category, number> = new Map([["scale", 20]]);
 
 /** Risk floor applied when at least one CRITICAL finding is present — the critical hard cap. */
 const CRITICAL_RISK_FLOOR = 80;
@@ -124,7 +133,8 @@ export function gradeFor(score: number, hasCritical: boolean): Grade {
  *
  * Formula:
  *   rawPoints  = sum of SEVERITY_WEIGHTS[finding.severity] x CONFIDENCE_WEIGHTS[finding.confidence]
- *                across all findings (LOW confidence counts half)
+ *                across all findings (LOW confidence counts half), with each
+ *                category in CATEGORY_POINT_CAPS contributing at most its cap
  *   hasCritical = at least one finding has severity "CRITICAL"
  *   cappedRisk = hasCritical ? max(rawPoints, 80) : min(rawPoints, 100)
  *   score      = 100 - cappedRisk   (inverted: 0 risk -> 100 Ship Score)
@@ -147,14 +157,24 @@ export function computeScore(findings: Finding[]): ShipScore {
   let rawPoints = 0;
   let criticalCount = 0;
   let highCount = 0;
+  const cappedPoints = new Map<Category, number>();
 
   for (const finding of findings) {
-    rawPoints += SEVERITY_WEIGHTS[finding.severity] * CONFIDENCE_WEIGHTS[finding.confidence];
+    const points = SEVERITY_WEIGHTS[finding.severity] * CONFIDENCE_WEIGHTS[finding.confidence];
+    if (!CATEGORY_POINT_CAPS.has(finding.category)) {
+      rawPoints += points;
+    } else {
+      cappedPoints.set(finding.category, (cappedPoints.get(finding.category) ?? 0) + points);
+    }
     if (finding.severity === "CRITICAL") {
       criticalCount += 1;
     } else if (finding.severity === "HIGH") {
       highCount += 1;
     }
+  }
+
+  for (const [category, points] of cappedPoints) {
+    rawPoints += Math.min(points, CATEGORY_POINT_CAPS.get(category) ?? points);
   }
 
   const hasCritical = criticalCount > 0;
