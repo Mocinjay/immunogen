@@ -68,16 +68,16 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "0.137.0",
-    "@babel/parser": "7.29.14",
-    "@babel/traverse": "7.29.14",
-    "@babel/types": "7.29.14",
+    "@babel/parser": "7.29.17",
+    "@babel/traverse": "7.29.17",
+    "@babel/types": "7.29.17",
     "commander": "15.1.0",
     "fast-glob": "3.3.3",
-    "ignore": "7.0.14",
+    "ignore": "7.0.17",
     "openai": "6.49.0",
     "picocolors": "1.1.1",
-    "simple-git": "4.0.2",
-    "undici": "7.30.2",
+    "simple-git": "4.1.0",
+    "undici": "7.30.3",
     "yauzl": "3.4.0"
   },
   "devDependencies": {
